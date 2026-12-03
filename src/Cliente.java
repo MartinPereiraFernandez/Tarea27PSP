@@ -4,20 +4,28 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Cliente {
     public static void main(String[] args) throws IOException {
         boolean recibido = false;
         Scanner sc = new Scanner(System.in);
-        System.out.print("> ");
-        String palabra1 = sc.nextLine();
 
-        System.out.print("> ");
-        String palabra2 = sc.nextLine();
+        List<String> palabras = new ArrayList<>();
 
-        System.out.print("> ");
-        String palabra3 = sc.nextLine();
+        while(true){
+            System.out.print("Introduce palabra(vacio para salir): >");
+            String palabra = sc.nextLine().trim();
+            if(palabra.isEmpty()){
+                if(palabras.isEmpty()){
+                    continue;
+                }
+                break;
+            }
+            palabras.add(palabra);
+        }
 
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.setSoTimeout(2000);
@@ -25,7 +33,7 @@ public class Cliente {
             for(int intentos= 0;intentos<3;intentos++){
                 InetAddress servidor = InetAddress.getByName("localhost");
 
-                String texto = palabra1+","+palabra2+","+palabra3;
+                String texto = String.join(",",palabras);
 
                 byte[] datos = texto.getBytes("UTF-8");
 
@@ -38,12 +46,13 @@ public class Cliente {
                     socket.receive(respuesta);
                     System.out.println(new String(buffer, 0, respuesta.getLength(), StandardCharsets.UTF_8));
                     recibido = true;
+                    break;
                 } catch(SocketTimeoutException e){
-                    System.out.println("Sin respuesta: se perdió el paquete o el servidor no está");
+
                 }
             }
             if(recibido == false){
-                System.out.println("Servidor desconectado");
+                System.out.println("Servidor no disponible");
             }
         }
     }

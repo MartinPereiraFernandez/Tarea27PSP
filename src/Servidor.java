@@ -14,23 +14,18 @@ public class Servidor {
             String mensaje = new String(recibido.getData(),0,recibido.getLength(),StandardCharsets.UTF_8);
             String palabras[] = mensaje.split(",");
 
-            String palabra1 = palabras[0];
-            String palabra2 = palabras[1];
-            String palabra3 = palabras[2];
+            String masLarga = palabras[0];
 
-            if(palabra1.length()>palabra2.length()&&palabra1.length()>palabra3.length()){
-                byte[] resp = palabra1.getBytes(StandardCharsets.UTF_8);
-                socket.send(new DatagramPacket(resp,resp.length,recibido.getAddress(), recibido.getPort()));
-            } else if (palabra2.length()>palabra1.length()&&palabra2.length()>palabra3.length()) {
-                byte[] resp = palabra2.getBytes(StandardCharsets.UTF_8);
-                socket.send(new DatagramPacket(resp,resp.length,recibido.getAddress(), recibido.getPort()));
-            } else if (palabra3.length()>palabra1.length()&&palabra3.length()>palabra2.length()){
-                byte[] resp = palabra3.getBytes(StandardCharsets.UTF_8);
-                socket.send(new DatagramPacket(resp,resp.length,recibido.getAddress(), recibido.getPort()));
-            } else {
-                byte[] resp = "Empate".getBytes(StandardCharsets.UTF_8);
-                socket.send(new DatagramPacket(resp, resp.length, recibido.getAddress(), recibido.getPort()));
+            for (int i = 1;i<palabras.length;i++){
+                if(palabras[i].length()>masLarga.length()) {
+                    masLarga = palabras[i];
+                }
             }
+            String respuesta;
+            respuesta = masLarga+" - "+masLarga.length()+" letras.";
+
+            byte[] vuelta = respuesta.getBytes(StandardCharsets.UTF_8);
+            socket.send(new DatagramPacket(vuelta,vuelta.length,recibido.getAddress(),recibido.getPort()));
         }
     }
 }
